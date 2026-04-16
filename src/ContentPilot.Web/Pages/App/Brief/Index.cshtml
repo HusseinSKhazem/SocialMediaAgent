@@ -1,0 +1,200 @@
+@page
+@model ContentPilot.Web.Pages.App.Brief.IndexModel
+@using ContentPilot.Domain.Briefs
+@{
+    ViewData["Title"] = "Daily brief — ContentPilot";
+}
+
+<div class="page-head">
+    <div>
+        <div class="eyebrow">Daily brief</div>
+        <h1 class="serif">@Model.Today.ToString("dddd, MMMM d, yyyy")</h1>
+    </div>
+    <div class="meta">
+        <div>Timezone <strong>@Model.Timezone</strong></div>
+        <div>Generated <strong>@(Model.Brief?.CreatedAt.UtcDateTime.ToString("yyyy-MM-dd HH:mm 'UTC'") ?? "—")</strong></div>
+        <div>Model <strong>@(Model.Brief?.ModelUsed ?? "—")</strong></div>
+    </div>
+</div>
+
+@if (Model.Brief is null || Model.Payload is null)
+{
+    <div class="section">
+        <div class="alert warn">
+            No brief for today yet. Background generator runs at <strong>07:00</strong> in your timezone.
+            You can also trigger one manually below.
+        </div>
+        <form method="post" action="/api/brief/regenerate" style="margin-top:18px">
+            <button class="btn primary" type="submit">Generate brief now</button>
+        </form>
+    </div>
+}
+else
+{
+    var p = Model.Payload;
+    var verdictClass = p.Verdict.ToLowerInvariant();
+    <div class="section">
+        <div class="verdict @verdictClass">
+            <div>
+                <div class="meta">Verdict</div>
+                <div class="badge" style="margin-top:10px">@p.Verdict</div>
+                <div class="meta" style="margin-top: 24px">Brief id</div>
+                <div class="mono" style="font-size:12px; margin-top:4px;">@Model.Brief.Id.ToString()[..8]</div>
+            </div>
+            <div>
+                <h2 class="headline">@(p.ContentBrief?.Hook ?? VerdictHeadline(p.Verdict))</h2>
+                <p class="reasoning">@p.VerdictReasoning</p>
+                <div style="margin-top: 22px; display:flex; gap: 8px;">
+                    @if (p.ContentBrief is not null)
+                    {
+                        <button class="btn primary" type="button" data-copy="brief-caption">Copy caption</button>
+                        <a class="btn ghost" href="@DeepLink(p.ContentBrief.Platform)" target="_blank" rel="noopener">Open composer</a>
+                    }
+                    <form method="post" action="/api/brief/regenerate" style="display:inline">
+                        <button class="btn ghost" type="submit">Regenerate</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (p.ContentBrief is not null)
+    {
+        var cb = p.ContentBrief;
+        <div class="section">
+            <div class="grid-12">
+                <div class="span-7">
+                    <div class="panel">
+                        <header>
+                            <h3>Content brief</h3>
+                            <span class="meta">@cb.Platform · @cb.Format</span>
+                        </header>
+                        <div class="body">
+                            <div class="brief-pair">
+                                <div class="k">Hook</div>
+                                <div class="v serif">@cb.Hook</div>
+                            </div>
+                            <div class="brief-pair">
+                                <div class="k">Caption</div>
+                                <div class="v"><pre id="brief-caption" style="white-space: pre-wrap; font-family: var(--font-sans); margin:0">@cb.Caption</pre></div>
+                            </div>
+                            <div class="brief-pair">
+                                <div class="k">Hashtags</div>
+                                <div class="v">
+                                    <div class="tag-row">
+                                        @foreach (var t in cb.Hashtags) { <span class="tag">#@t.TrimStart('#')</span> }
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="brief-pair">
+                                <div class="k">Suggested time</div>
+                                <div class="v mono">@cb.SuggestedPostAtUtc.ToString("yyyy-MM-dd HH:mm 'UTC'") <span class="muted">(@(TimeZoneAware(cb.SuggestedPostAtUtc, Model.Timezone)))</span></div>
+                            </div>
+                            <div class="brief-pair">
+                                <div class="k">Cover direction</div>
+                                <div class="v">@cb.ThumbnailDirection</div>
+                            </div>
+                            <div class="brief-pair">
+                                <div class="k">Why this works</div>
+                                <div class="v muted">@cb.Reasoning</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="span-5">
+                    <div class="panel">
+                        <header>
+                            <h3>Competitor signals</h3>
+                            <span class="meta">7-day window</span>
+                        </header>
+                        <div class="body">
+                            @if (p.CompetitorSignals.Count == 0)
+                            {
+                                <p class="muted">No competitor data this cycle.</p>
+                            }
+                            else
+                            {
+                                foreach (var s in p.CompetitorSignals)
+                                {
+                                    <div class="brief-pair">
+                                        <div class="k">@s.Platform · <span class="mono">@@@s.Handle</span></div>
+                                        <div class="v">
+                                            <div>@s.Summary</div>
+                                            <div class="muted" style="margin-top:6px">@s.WhyItWorks</div>
+                                            @if (!string.IsNullOrWhiteSpace(s.PermalinkUrl))
+                                            {
+                                                <a class="muted" style="font-size:11px" href="@s.PermalinkUrl" target="_blank" rel="noopener">View post</a>
+                                            }
+                                        </div>
+                                    </div>
+                                }
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <div class="section">
+        <div class="eyebrow" style="margin-bottom:8px">Weekly outlook</div>
+        <div class="outlook">
+            @foreach (var d in p.WeeklyOutlook)
+            {
+                var isToday = d.Date == Model.Today;
+                <div class="day @(isToday ? "today" : "")">
+                    <div class="dow">@d.Date.ToString("ddd")</div>
+                    <div class="date">@d.Date.ToString("MM.dd")</div>
+                    <div class="verdict @(d.Verdict == "Rest" ? "rest" : "")">@d.Verdict</div>
+                    <div class="head">@d.Headline</div>
+                </div>
+            }
+        </div>
+    </div>
+}
+
+@functions {
+    string VerdictHeadline(string v) => v switch
+    {
+        "Rest" => "Rest day. The data says don't force it.",
+        "DoublePost" => "Double up — momentum window.",
+        "RepostWinner" => "Repost a winner with a sharper hook.",
+        _ => "Today's the day. Here's the move."
+    };
+
+    string DeepLink(string platform) => platform switch
+    {
+        "Instagram" => "https://www.instagram.com/create/style/",
+        "TikTok" => "https://www.tiktok.com/upload",
+        "YouTube" => "https://studio.youtube.com/channel/UC/videos/upload",
+        "X" => "https://twitter.com/compose/post",
+        "LinkedIn" => "https://www.linkedin.com/feed/?shareActive=true",
+        _ => "#"
+    };
+
+    string TimeZoneAware(DateTimeOffset utc, string tzId)
+    {
+        try
+        {
+            var tz = TimeZoneInfo.FindSystemTimeZoneById(tzId);
+            return TimeZoneInfo.ConvertTime(utc, tz).ToString("HH:mm") + " " + tzId;
+        }
+        catch { return ""; }
+    }
+}
+
+@section Scripts {
+    <script>
+      document.querySelectorAll('[data-copy]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const target = document.getElementById(btn.dataset.copy);
+          if (!target) return;
+          await navigator.clipboard.writeText(target.innerText);
+          const original = btn.textContent;
+          btn.textContent = 'Copied';
+          setTimeout(() => btn.textContent = original, 1400);
+        });
+      });
+    </script>
+}

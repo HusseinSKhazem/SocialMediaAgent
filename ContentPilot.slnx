@@ -1,0 +1,15 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ContentPilot.Application/ContentPilot.Application.csproj" />
+    <Project Path="src/ContentPilot.Domain/ContentPilot.Domain.csproj" />
+    <Project Path="src/ContentPilot.Infrastructure/ContentPilot.Infrastructure.csproj" />
+    <Project Path="src/ContentPilot.Web/ContentPilot.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ContentPilot.Tests/ContentPilot.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tools/" />
+  <Folder Name="/tools/seed/">
+    <Project Path="tools/seed/ContentPilot.Seed.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,76 @@
+@page
+@model ContentPilot.Web.Pages.App.Competitors.IndexModel
+@using ContentPilot.Domain.Social
+@{
+    ViewData["Title"] = "Competitors — ContentPilot";
+}
+
+<div class="page-head">
+    <div>
+        <div class="eyebrow">Signal</div>
+        <h1 class="serif">Tracked competitors</h1>
+    </div>
+    <div class="meta">3–10 per platform recommended.</div>
+</div>
+
+<div class="section">
+    <div class="grid-12">
+        <div class="span-7">
+            <div class="panel">
+                <header><h3>Watchlist</h3><span class="meta">@Model.Competitors.Count handles</span></header>
+                <div class="body" style="padding:0">
+                    <table class="data">
+                        <thead><tr><th>Platform</th><th>Handle</th><th class="num">Last scan</th><th>Note</th></tr></thead>
+                        <tbody>
+                            @foreach (var c in Model.Competitors)
+                            {
+                                <tr>
+                                    <td>@c.Platform</td>
+                                    <td><span class="mono">@@@c.Handle</span></td>
+                                    <td class="num mono">@(c.LastScannedAt?.UtcDateTime.ToString("yyyy-MM-dd") ?? "—")</td>
+                                    <td class="muted">@c.Note</td>
+                                </tr>
+                            }
+                            @if (Model.Competitors.Count == 0)
+                            {
+                                <tr><td colspan="4" style="padding: 24px; color: var(--mute); text-align:center;">No competitors yet.</td></tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="span-5">
+            <div class="panel">
+                <header><h3>Add competitor</h3></header>
+                <div class="body">
+                    <form method="post">
+                        <div class="form-row">
+                            <div>
+                                <label>Platform</label>
+                                <select asp-for="Input.Platform">
+                                    @foreach (var p in Enum.GetValues<Platform>())
+                                    {
+                                        <option value="@p">@p</option>
+                                    }
+                                </select>
+                            </div>
+                            <div>
+                                <label>Handle</label>
+                                <input asp-for="Input.Handle" placeholder="@@username" />
+                            </div>
+                        </div>
+                        <div class="form-row single">
+                            <div>
+                                <label>Why we're watching them</label>
+                                <input asp-for="Input.Note" />
+                            </div>
+                        </div>
+                        <button class="btn primary" type="submit">Add</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

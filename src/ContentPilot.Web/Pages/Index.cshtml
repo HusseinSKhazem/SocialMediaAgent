@@ -1,0 +1,56 @@
+@page
+@model IndexModel
+@{
+    Layout = null;
+    ViewData["Title"] = "ContentPilot — daily content strategy for serious creators";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"]</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="icon" href="~/favicon.ico" />
+</head>
+<body class="landing">
+    <nav>
+        <div style="font-family: var(--font-display); font-weight: 600; font-size: 22px;">ContentPilot</div>
+        <div>
+            <a class="btn" asp-area="Identity" asp-page="/Account/Login">Sign in</a>
+            <a class="btn primary" asp-area="Identity" asp-page="/Account/Register">Get started</a>
+        </div>
+    </nav>
+    <main>
+        <div class="eyebrow" style="color: var(--mute); margin-bottom: 24px;">Editorial AI for creators &amp; founders</div>
+        <h1>Stop guessing what to post.<br/>Get a brief that reads the room.</h1>
+        <p class="lede">
+            ContentPilot pulls live signal from your accounts and a watchlist of competitors,
+            then writes a single morning brief: post, rest, double up, or repost a winner — with
+            the hook, caption, hashtags, format, and timing your data argues for.
+        </p>
+        <div class="cta">
+            <a class="btn primary" asp-area="Identity" asp-page="/Account/Register">Start free</a>
+            <a class="btn" asp-area="Identity" asp-page="/Account/Login">I already have an account</a>
+        </div>
+
+        <div style="margin-top: 96px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; border-top: 1px solid var(--rule); padding-top: 32px;">
+            <div>
+                <div class="eyebrow">01 Connect</div>
+                <h3 class="serif" style="font-size: 22px; margin-top: 12px;">Five platforms, one OAuth each.</h3>
+                <p class="muted" style="margin-top: 8px;">Instagram today; TikTok, YouTube, X, LinkedIn behind their official APIs. Tokens encrypted at rest.</p>
+            </div>
+            <div>
+                <div class="eyebrow">02 Read the data</div>
+                <h3 class="serif" style="font-size: 22px; margin-top: 12px;">Your numbers, their numbers.</h3>
+                <p class="muted" style="margin-top: 8px;">Reach, engagement, formats that worked, and what your tracked handles are doing this week.</p>
+            </div>
+            <div>
+                <div class="eyebrow">03 Get the brief</div>
+                <h3 class="serif" style="font-size: 22px; margin-top: 12px;">One verdict. One draft. Today.</h3>
+                <p class="muted" style="margin-top: 8px;">Schema-checked output from Claude. No filler, no fluff, no purple AI vibes.</p>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

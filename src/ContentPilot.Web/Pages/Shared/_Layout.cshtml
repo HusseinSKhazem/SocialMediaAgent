@@ -1,0 +1,64 @@
+@using Microsoft.AspNetCore.Identity
+@using ContentPilot.Infrastructure.Identity
+@inject SignInManager<AppUser> SignInManager
+@inject UserManager<AppUser> UserManager
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@(ViewData["Title"] ?? "ContentPilot")</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="icon" href="~/favicon.ico" />
+</head>
+<body class="@(ViewData["BodyClass"] ?? "")">
+    <div class="shell">
+        <nav class="side">
+            <div class="brand">
+                <div class="name">ContentPilot</div>
+                <div class="tagline">Daily content strategy</div>
+            </div>
+
+            @if (SignInManager.IsSignedIn(User))
+            {
+                <div class="group">
+                    <div class="label">Today</div>
+                    <a class="@(ViewContext.RouteData.Values["page"]?.ToString()?.StartsWith("/App/Brief") == true ? "active" : "")" asp-page="/App/Brief/Index">Daily brief</a>
+                    <a class="@(ViewContext.RouteData.Values["page"]?.ToString()?.StartsWith("/App/Calendar") == true ? "active" : "")" asp-page="/App/Calendar/Index">Calendar</a>
+                </div>
+                <div class="group">
+                    <div class="label">Signal</div>
+                    <a class="@(ViewContext.RouteData.Values["page"]?.ToString()?.StartsWith("/App/Competitors") == true ? "active" : "")" asp-page="/App/Competitors/Index">Competitors</a>
+                    <a class="@(ViewContext.RouteData.Values["page"]?.ToString()?.StartsWith("/App/Analytics") == true ? "active" : "")" asp-page="/App/Analytics/Index">Analytics</a>
+                </div>
+                <div class="group">
+                    <div class="label">Setup</div>
+                    <a class="@(ViewContext.RouteData.Values["page"]?.ToString()?.StartsWith("/App/Accounts") == true ? "active" : "")" asp-page="/App/Accounts/Index">Accounts</a>
+                    <a class="@(ViewContext.RouteData.Values["page"]?.ToString()?.StartsWith("/App/Settings") == true ? "active" : "")" asp-page="/App/Settings/Index">Settings</a>
+                </div>
+                <div class="footer">
+                    Signed in as <strong>@User.Identity?.Name</strong>
+                    <br/>
+                    <form method="post" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="/" style="display:inline">
+                        <button type="submit" class="btn ghost" style="margin-top:10px">Sign out</button>
+                    </form>
+                </div>
+            }
+            else
+            {
+                <div class="group">
+                    <a asp-area="Identity" asp-page="/Account/Login">Sign in</a>
+                    <a asp-area="Identity" asp-page="/Account/Register">Create account</a>
+                </div>
+            }
+        </nav>
+
+        <main>
+            @RenderBody()
+        </main>
+    </div>
+
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

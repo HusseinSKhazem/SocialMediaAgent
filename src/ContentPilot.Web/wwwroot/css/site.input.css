@@ -1,0 +1,25 @@
+/* Tailwind v4 source. Compile with the standalone CLI:
+   tailwindcss -i wwwroot/css/site.input.css -o wwwroot/css/site.css --minify
+   The committed site.css is hand-authored using the same tokens so the app
+   renders correctly without a build step. */
+
+@import "tailwindcss";
+
+@theme {
+  --color-bg: #0B0B0C;
+  --color-surface: #F4F2ED;
+  --color-ink: #0B0B0C;
+  --color-rule: #1F1F22;
+  --color-mute: #8A8A90;
+  --color-accent: #B8894A;
+  --color-success: #4F7A4A;
+  --color-warning: #B8894A;
+  --color-danger:  #7A2E2E;
+
+  --font-display: "Fraunces", "GT Sectra Fine", Georgia, serif;
+  --font-sans: "Inter", "Geist", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --radius-rect: 2px;
+  --radius-card: 4px;
+}

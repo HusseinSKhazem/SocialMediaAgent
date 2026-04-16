@@ -1,0 +1,67 @@
+@page
+@model ContentPilot.Web.Pages.App.Calendar.IndexModel
+@{
+    ViewData["Title"] = "Calendar — ContentPilot";
+}
+
+<div class="page-head">
+    <div>
+        <div class="eyebrow">Today</div>
+        <h1 class="serif">Calendar</h1>
+    </div>
+    <div class="meta">14-day brief log · upcoming scheduled posts</div>
+</div>
+
+<div class="section">
+    <div class="grid-12">
+        <div class="span-7">
+            <div class="panel">
+                <header><h3>Recent briefs</h3></header>
+                <div class="body" style="padding:0">
+                    <table class="data">
+                        <thead><tr><th>Date</th><th>Verdict</th><th>Feedback</th><th class="num">Acted</th></tr></thead>
+                        <tbody>
+                            @foreach (var b in Model.RecentBriefs)
+                            {
+                                <tr>
+                                    <td class="mono">@b.BriefDate.ToString("yyyy-MM-dd")</td>
+                                    <td>@b.Verdict</td>
+                                    <td>@b.Feedback</td>
+                                    <td class="num mono">@(b.ActedAt?.UtcDateTime.ToString("yyyy-MM-dd HH:mm") ?? "—")</td>
+                                </tr>
+                            }
+                            @if (Model.RecentBriefs.Count == 0)
+                            {
+                                <tr><td colspan="4" style="padding: 24px; color: var(--mute); text-align:center;">No briefs in the last 14 days.</td></tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="span-5">
+            <div class="panel">
+                <header><h3>Upcoming scheduled posts</h3></header>
+                <div class="body" style="padding:0">
+                    <table class="data">
+                        <thead><tr><th>When</th><th>Status</th></tr></thead>
+                        <tbody>
+                            @foreach (var p in Model.Upcoming)
+                            {
+                                <tr>
+                                    <td class="mono">@p.ScheduledFor.UtcDateTime.ToString("yyyy-MM-dd HH:mm 'UTC'")</td>
+                                    <td>@p.Status</td>
+                                </tr>
+                            }
+                            @if (Model.Upcoming.Count == 0)
+                            {
+                                <tr><td colspan="2" style="padding: 24px; color: var(--mute); text-align:center;">Nothing scheduled.</td></tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

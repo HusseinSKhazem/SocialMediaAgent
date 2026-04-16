@@ -1,0 +1,72 @@
+@page
+@model ContentPilot.Web.Pages.App.Analytics.IndexModel
+@{
+    ViewData["Title"] = "Analytics — ContentPilot";
+}
+
+<div class="page-head">
+    <div>
+        <div class="eyebrow">Signal</div>
+        <h1 class="serif">Analytics</h1>
+    </div>
+    <div class="meta">Latest 30-day snapshot per account</div>
+</div>
+
+<div class="section">
+    <div class="grid-12">
+        @foreach (var s in Model.Snapshots)
+        {
+            var a = Model.AccountFor(s.SocialAccountId);
+            <div class="span-4">
+                <div class="stat">
+                    <div class="label">@(a?.Platform.ToString() ?? "—") · @@@(a?.Handle ?? "")</div>
+                    <div class="value">@s.Followers.ToString("N0")</div>
+                    <div class="delta">followers · captured @s.CapturedAt.UtcDateTime.ToString("yyyy-MM-dd")</div>
+                </div>
+            </div>
+            <div class="span-4">
+                <div class="stat">
+                    <div class="label">Reach (30d)</div>
+                    <div class="value">@s.Reach.ToString("N0")</div>
+                    <div class="delta">@(s.Impressions > 0 ? $"impressions {s.Impressions:N0}" : "")</div>
+                </div>
+            </div>
+            <div class="span-4">
+                <div class="stat">
+                    <div class="label">Engagement rate</div>
+                    <div class="value">@((s.EngagementRate * 100).ToString("0.00"))%</div>
+                    <div class="delta">reach / followers</div>
+                </div>
+            </div>
+        }
+        @if (Model.Snapshots.Count == 0)
+        {
+            <div class="span-12"><div class="alert">No snapshots yet. Connect an account and the next sync (every 6h) will populate this page.</div></div>
+        }
+    </div>
+</div>
+
+<div class="section">
+    <div class="panel">
+        <header><h3>Engagement trend</h3><span class="meta">Chart.js</span></header>
+        <div class="body">
+            <canvas id="engagement-chart" width="800" height="280"></canvas>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script>
+      const labels = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Snapshots.Select(s => s.CapturedAt.UtcDateTime.ToString("MM-dd"))));
+      const data = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Snapshots.Select(s => Math.Round(s.EngagementRate * 100, 2))));
+      const ctx = document.getElementById('engagement-chart');
+      if (ctx && labels.length > 0) {
+        new Chart(ctx, {
+          type: 'line',
+          data: { labels, datasets: [{ label: 'Engagement %', data, borderColor: '#B8894A', backgroundColor: 'rgba(184,137,74,0.12)', tension: 0.2 }] },
+          options: { responsive: true, scales: { y: { beginAtZero: true } } }
+        });
+      }
+    </script>
+}

@@ -1,0 +1,84 @@
+@page
+@model ContentPilot.Web.Pages.App.Accounts.IndexModel
+@using ContentPilot.Domain.Social
+@{
+    ViewData["Title"] = "Connected accounts — ContentPilot";
+}
+
+<div class="page-head">
+    <div>
+        <div class="eyebrow">Setup</div>
+        <h1 class="serif">Connected accounts</h1>
+    </div>
+</div>
+
+<div class="section">
+    <div class="grid-12">
+        <div class="span-7">
+            <div class="panel">
+                <header><h3>Active connections</h3><span class="meta">@Model.Connected.Count of 5</span></header>
+                <div class="body" style="padding:0">
+                    <table class="data">
+                        <thead><tr><th>Platform</th><th>Handle</th><th>Status</th><th class="num">Token expires</th><th></th></tr></thead>
+                        <tbody>
+                            @if (Model.Connected.Count == 0)
+                            {
+                                <tr><td colspan="5" style="padding: 24px; color: var(--mute); text-align:center;">No accounts connected yet. Connect one to start receiving briefs.</td></tr>
+                            }
+                            else
+                            {
+                                foreach (var a in Model.Connected)
+                                {
+                                    <tr>
+                                        <td>@a.Platform</td>
+                                        <td><span class="mono">@@@a.Handle</span></td>
+                                        <td>@a.Status</td>
+                                        <td class="num mono">@(a.Token.ExpiresAt?.ToString("yyyy-MM-dd") ?? "—")</td>
+                                        <td><a href="#">Manage</a></td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="span-5">
+            <div class="panel">
+                <header><h3>Connect a platform</h3><span class="meta">OAuth 2.0</span></header>
+                <div class="body">
+                    @foreach (var p in new[] { Platform.Instagram, Platform.TikTok, Platform.YouTube, Platform.X, Platform.LinkedIn })
+                    {
+                        var slug = p.ToString().ToLowerInvariant();
+                        <form method="post" action="/api/oauth/@slug/start" style="display:flex; justify-content:space-between; align-items:center; padding: 10px 0; border-bottom: 1px solid var(--rule-soft);">
+                            <div>
+                                <div style="font-family: var(--font-display); font-size: 18px;">@p</div>
+                                <div class="muted" style="font-size:11px">@PlatformBlurb(p)</div>
+                            </div>
+                            <button class="btn" type="submit">Connect</button>
+                        </form>
+                    }
+                    @{
+                        if (Request.Query.TryGetValue("connected", out var connected))
+                        {
+                            <div class="alert" style="margin-top:18px; border-color: var(--success); color: var(--success)">@connected connected.</div>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@functions {
+    string PlatformBlurb(Platform p) => p switch
+    {
+        Platform.Instagram => "Instagram Graph API · long-lived token",
+        Platform.TikTok => "Display API + Content Posting (app review)",
+        Platform.YouTube => "Data API v3 + Analytics (channel owner)",
+        Platform.X => "X API v2 (PKCE)",
+        Platform.LinkedIn => "Marketing + Share APIs",
+        _ => ""
+    };
+}

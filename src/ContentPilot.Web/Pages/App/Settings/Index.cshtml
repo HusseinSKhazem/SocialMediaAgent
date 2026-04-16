@@ -1,0 +1,81 @@
+@page
+@model ContentPilot.Web.Pages.App.Settings.IndexModel
+@using ContentPilot.Domain.Users
+@{
+    ViewData["Title"] = "Settings — ContentPilot";
+}
+
+<div class="page-head">
+    <div>
+        <div class="eyebrow">Setup</div>
+        <h1 class="serif">Profile &amp; voice</h1>
+    </div>
+    <div class="meta">Used to seed every brief.</div>
+</div>
+
+<div class="section">
+    @if (Model.Saved)
+    {
+        <div class="alert" style="border-color: var(--success); color: var(--success); margin-bottom: 18px;">Saved.</div>
+    }
+
+    <form method="post" style="max-width: 880px;">
+        <div class="form-row">
+            <div>
+                <label>Niche</label>
+                <input asp-for="Input.Niche" placeholder="e.g. founder content for B2B SaaS" />
+            </div>
+            <div>
+                <label>Timezone (IANA)</label>
+                <select asp-for="Input.Timezone">
+                    @foreach (var tz in Model.AvailableTimezones)
+                    {
+                        <option value="@tz">@tz</option>
+                    }
+                </select>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div>
+                <label>Tone</label>
+                <input asp-for="Input.Tone" placeholder="e.g. dry, direct, technical" />
+            </div>
+            <div>
+                <label>Audience</label>
+                <input asp-for="Input.Audience" placeholder="who you write for" />
+            </div>
+        </div>
+
+        <div class="form-row single">
+            <div>
+                <label>Adjectives (comma separated)</label>
+                <input asp-for="Input.Adjectives" placeholder="precise, contrarian, deadpan" />
+            </div>
+        </div>
+
+        <div class="form-row single">
+            <div>
+                <label>Words / phrases to avoid</label>
+                <input asp-for="Input.Avoid" placeholder="unleash, leverage, in today's fast-paced world" />
+            </div>
+        </div>
+
+        <div class="form-row single">
+            <div>
+                <label>Goals</label>
+                <div style="display: flex; gap: 18px; flex-wrap: wrap; margin-top: 4px;">
+                    @foreach (var g in Enum.GetValues<Goal>())
+                    {
+                        var isChecked = Model.Input.Goals.Contains(g);
+                        <label style="display: flex; gap: 6px; align-items: center; text-transform: none; letter-spacing: 0;">
+                            <input type="checkbox" name="Input.Goals" value="@g" @(isChecked ? "checked" : "") /> @g
+                        </label>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <button class="btn primary" type="submit">Save profile</button>
+    </form>
+</div>

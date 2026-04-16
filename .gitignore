@@ -1,0 +1,47 @@
+## .NET
+bin/
+obj/
+out/
+publish/
+*.user
+*.suo
+*.userprefs
+*.swp
+*.swo
+.vs/
+.vscode/
+.idea/
+
+## Build artifacts
+*.dll
+*.pdb
+*.exe
+artifacts/
+
+## Logs
+logs/
+*.log
+
+## Tailwind
+src/ContentPilot.Web/wwwroot/css/site.css
+src/ContentPilot.Web/wwwroot/css/site.css.map
+node_modules/
+
+## OS
+.DS_Store
+Thumbs.db
+
+## Claude Code local config
+.claude/
+
+## Secrets
+appsettings.Production.json
+appsettings.*.local.json
+*.pfx
+*.key
+.env
+.env.*
+!.env.example
+
+## EF tools
+**/Migrations/*Snapshot.designer.cs.bak
