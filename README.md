@@ -1,5 +1,10 @@
 # ContentPilot
 
+[![CI](https://github.com/HusseinSKhazem/SocialMediaAgent/actions/workflows/ci.yml/badge.svg)](https://github.com/HusseinSKhazem/SocialMediaAgent/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+![.NET 10](https://img.shields.io/badge/.NET-10-512BD4?logo=dotnet&logoColor=white)
+![Claude](https://img.shields.io/badge/AI-Claude%20%2B%20OpenAI-D97757)
+
 Daily AI content strategy for serious creators and founders. One repo, one solution,
 one deploy: Razor Pages + Minimal APIs on .NET 10, Postgres, Hangfire in-process,
 Claude Sonnet 4.5 with an OpenAI fallback, real OAuth to five platforms.
